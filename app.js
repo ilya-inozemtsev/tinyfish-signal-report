@@ -50,10 +50,6 @@
   function init() {
     const recs = DATA.records;
     const m = DATA.meta;
-    $("#scope-category").textContent = m.category_scope;
-    $("#scope-count").textContent = `${recs.length} (demo)`;
-    $("#scope-sources").textContent = "Public pages (planned)";
-    $("#scope-updated").textContent = "Not collected yet";
 
     renderFindings(recs);
     setupExplore(recs);
@@ -230,7 +226,7 @@
     `<span class="b-${z.id}">${z.label} ${z.min}–${i < arr.length - 1 ? arr[i + 1].min - 1 : 100}</span>`).join("")}<i style="left:${score}%"></i></div>`;
 
   $("#how-list").innerHTML = [
-    `Five questions, each worth 2, 1 or 0 points. You can skip any of them — <strong>skipped questions never count against you</strong>.`,
+    `${QS.length} questions, each worth 2, 1 or 0 points. You can skip any of them — <strong>skipped questions never count against you</strong>.`,
     `Score = points earned ÷ (2 × questions answered) × 100, rounded. You need at least ${HC.minAnswered} answers for a score.`,
     `Zones: ${HC.zones.map((z, i) => `${z.label} ${z.min}–${i ? HC.zones[i - 1].min - 1 : 100}`).join(", ")}. These bands are illustrative editorial choices, not validated thresholds.`,
     `It measures how clearly you see and respond to selected market signals. It is not a measure of solvency, financial health or investment quality, and it is not combined with funding, sentiment or any other external data.`,

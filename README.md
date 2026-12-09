@@ -6,7 +6,7 @@ Interactive report concept by **Unfair** for **TinyFish**. Draft for review.
 
 ## What's in it
 1. **Hero** — headline, primary CTA "Check your startup's health", secondary "Explore the report", illustrative preview of a score dial, green/yellow/red band and signal cards.
-2. **Health check (core)** — optional company name/domain (matched only against the demo dataset, with confirmation), 5 questions with "Not sure / skip", back button and progress. Score = points ÷ (2 × answered) × 100; at least 3 answers or "Not enough information for a score". Result: score, zone, answered count, breakdown, self-reported answers kept separate from public signals, up to 3 actions (weakest answer + zone + report), "How this score works".
+2. **Health check (core)** — optional company name/domain (matched only against the demo dataset, with confirmation), 10 questions with "Not sure / skip", back button and progress. Score = points ÷ (2 × answered) × 100; at least 5 answers or "Not enough information for a score". Result: score, zone, answered count, breakdown, self-reported answers kept separate from public signals, up to 3 actions (weakest answer + zone + report), "How this score works".
 3. **Findings** — 3 placeholder findings computed from the demo data; each opens the matching rows.
 4. **Explore the dataset** — search, category and pricing filters, record details, methodology. "Not publicly found" is never shown as zero.
 5. **Act + Share** — CTA; opt-in result share card (canvas, company name only if ticked, no answers), Share on X, download PNG; report share/copy link. No personal data in URLs.

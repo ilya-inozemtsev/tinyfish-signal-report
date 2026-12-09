@@ -278,3 +278,11 @@ dialog::backdrop { background: rgba(23,19,15,.55); }
 details.how { margin-top: 18px; }
 details.how summary { cursor: pointer; font-weight: 600; }
 details.how ul { margin-top: 12px; }
+
+/* sticker on hero preview */
+.hero-preview { position: relative; }
+.hp-top { justify-content: flex-end; min-height: 22px; }
+.sticker { position: absolute; top: -18px; left: -14px; z-index: 2; transform: rotate(-6deg); background: var(--peach); color: var(--ink); font: 700 15px/1.1 var(--font); text-decoration: none; padding: 10px 16px; border-radius: 12px; border: 2px dashed rgba(20,18,16,.35); box-shadow: 0 8px 18px -6px rgba(0,0,0,.35); transition: transform .15s ease; }
+.sticker::before { content: "★ "; color: var(--orange-ink); }
+.sticker:hover { transform: rotate(-3deg) scale(1.04); }
+@media (max-width: 860px) { .sticker { left: 10px; } }

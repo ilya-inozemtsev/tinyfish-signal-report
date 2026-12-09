@@ -18,9 +18,6 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <div class="demo-bar" role="note">
-    <strong>Prototype for review.</strong> Companies, numbers and findings are <strong>illustrative</strong> demo data. Scores are a self-assessment computed only from your answers.
-  </div>
 
   <header class="site-header">
     <div class="wrap header-inner">
@@ -50,16 +47,11 @@
             <a class="btn btn-primary" href="#check" id="hero-check">Check your startup’s health</a>
             <a class="btn btn-ghost" href="#findings">Explore the report</a>
           </div>
-          <dl class="scope" aria-label="Report scope">
-            <div><dt>Report scope</dt><dd id="scope-category">—</dd></div>
-            <div><dt>Records</dt><dd id="scope-count">—</dd></div>
-            <div><dt>Sources</dt><dd id="scope-sources">—</dd></div>
-            <div><dt>Last updated</dt><dd id="scope-updated">—</dd></div>
-          </dl>
         </div>
 
         <figure class="hero-preview" aria-label="Example result, illustrative">
-          <div class="hp-top"><span class="tag tag-demo">Illustrative example</span><span class="hp-company">Acme AI</span></div>
+          <a class="sticker" href="#check">Check your startup’s health</a>
+          <div class="hp-top"><span class="hp-company">Acme AI</span></div>
           <div class="hp-main">
             <div class="dial" data-score="64" aria-hidden="true"></div>
             <div>
@@ -83,7 +75,7 @@
         <div class="section-head">
           <p class="kicker">01 · Check</p>
           <h2 id="check-h">Check your startup’s health</h2>
-          <p class="muted">Five questions about the business and market signals you rely on. You get a score, a zone and next steps. It’s a self-assessment of how clearly you see your market — not a financial or investment rating. Answers stay in your browser.</p>
+          <p class="muted"><span id="q-count">Ten</span> questions about the business and market signals you rely on. You get a score, a zone and next steps. It’s a self-assessment of how clearly you see your market — not a financial or investment rating. Answers stay in your browser.</p>
         </div>
         <div class="quiz" id="hc">
           <div class="quiz-progress" aria-hidden="true"><span id="hc-bar"></span></div>
