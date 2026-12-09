@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The AI Startup Signal Report — prototype</title>
+  <meta name="description" content="Explore what AI companies are building, charging and changing — then create your own research workflow. Prototype with illustrative data.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ilya-inozemtsev.github.io/tinyfish-signal-report/">
+  <meta property="og:title" content="The AI Startup Signal Report">
+  <meta property="og:description" content="Explore what AI companies are building, charging and changing — then build your own research workflow.">
+  <meta property="og:image" content="https://ilya-inozemtsev.github.io/tinyfish-signal-report/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/tf-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="demo-bar" role="note">
+    <strong>Prototype for review.</strong> All companies, numbers and findings on this page are <strong>illustrative</strong> — fictional demo data, not research.
+  </div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="The AI Startup Signal Report, top of page">
+        <img src="assets/tf-h.svg" alt="TinyFish" class="logo-tf" width="120" height="27">
+        <span class="x" aria-hidden="true">×</span>
+        <span class="logo-unfair"><img src="assets/unfair-icon.png" alt="" width="28" height="28"><span>unfair</span></span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#findings">Findings</a>
+        <a href="#explore">Data</a>
+        <a href="#assess">Workflow check</a>
+      </nav>
+      <a class="btn btn-small btn-primary" data-cta="tryTinyFish" data-placement="header" href="#">Try TinyFish</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- A. HERO -->
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="kicker">Interactive report · AI startups</p>
+          <h1>The AI Startup <span class="hl">Signal</span> Report</h1>
+          <p class="lede">Explore what AI companies are building, charging and changing — then create your own research workflow.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#findings">Explore the report</a>
+            <a class="btn btn-ghost" data-cta="tryTinyFish" data-placement="hero" href="#">Try TinyFish</a>
+          </div>
+          <dl class="scope" aria-label="Report scope">
+            <div><dt>Scope</dt><dd id="scope-category">—</dd></div>
+            <div><dt>Records</dt><dd id="scope-count">—</dd></div>
+            <div><dt>Sources</dt><dd id="scope-sources">—</dd></div>
+            <div><dt>Last updated</dt><dd id="scope-updated">—</dd></div>
+          </dl>
+        </div>
+        <figure class="hero-card" aria-label="Example signal card (illustrative)">
+          <span class="tag tag-demo">Illustrative</span>
+          <p class="hero-card-label">Signal of the week</p>
+          <p class="hero-card-big" id="hero-stat">—</p>
+          <p class="hero-card-text" id="hero-stat-text">—</p>
+          <div class="hero-fish" aria-hidden="true"><img src="assets/tf-icon.svg" alt=""></div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- B. FINDINGS -->
+    <section class="section" id="findings" aria-labelledby="findings-h">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">01 · Discover</p>
+          <h2 id="findings-h">What the data shows</h2>
+          <p class="muted">Placeholder findings computed from the demo dataset, to show the format. Real findings will state sample size, sources and collection date.</p>
+        </div>
+        <div class="findings" id="findings-list"></div>
+      </div>
+    </section>
+
+    <!-- C. EXPLORE -->
+    <section class="section section-alt" id="explore" aria-labelledby="explore-h">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">02 · Explore</p>
+          <h2 id="explore-h">Explore the dataset</h2>
+          <p class="muted" id="preview-label">—</p>
+        </div>
+
+        <form class="filters" role="search" onsubmit="return false">
+          <label class="field">
+            <span>Search company or domain</span>
+            <input type="search" id="q" placeholder="e.g. voice, parsewell" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="f-category"><option value="">All categories</option></select>
+          </label>
+          <label class="field">
+            <span>Pricing model</span>
+            <select id="f-pricing"><option value="">All models</option></select>
+          </label>
+        </form>
+
+        <p class="result-count" id="result-count" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table class="data" id="data-table">
+            <caption class="sr-only">Company records (illustrative demo data)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Company</th>
+                <th scope="col">Category</th>
+                <th scope="col">Pricing model</th>
+                <th scope="col">From</th>
+                <th scope="col"><span class="sr-only">Details</span></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="empty" id="empty" hidden>No records match. Try clearing a filter.</div>
+
+        <div class="explore-foot">
+          <a class="btn btn-primary" data-cta="fullDataset" data-placement="dataset" href="#">Explore the full dataset in TinyFish</a>
+          <button class="linklike" type="button" id="method-toggle" aria-expanded="false" aria-controls="method">Methodology &amp; limitations</button>
+        </div>
+        <div class="method" id="method" hidden>
+          <h3>Methodology &amp; limitations</h3>
+          <ul>
+            <li><strong>Current state:</strong> fictional companies on the reserved <code>.example</code> domain. No collection has run yet.</li>
+            <li><strong>At launch:</strong> every record links to the public page it came from, with a last-checked date and a named owner for refreshes.</li>
+            <li>An absent price means <strong>Not publicly found</strong>, never zero. <em>$0</em> means a free plan is publicly listed.</li>
+            <li>“Recent public change” will only show changes actually observed between two dated checks.</li>
+            <li>No private or authenticated pages, no personal data, no funding/revenue estimates.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- D. ASSESSMENT -->
+    <section class="section" id="assess" aria-labelledby="assess-h">
+      <div class="wrap narrow">
+        <div class="section-head">
+          <p class="kicker">03 · Apply</p>
+          <h2 id="assess-h">Which research workflow fits you?</h2>
+          <p class="muted">Four questions, one practical recommendation. This rates your research workflow — not your company. Answers stay in your browser.</p>
+        </div>
+        <form id="quiz" class="quiz" novalidate>
+          <div class="quiz-progress" aria-hidden="true"><span id="quiz-bar"></span></div>
+          <div id="quiz-steps"></div>
+          <div class="quiz-nav">
+            <button type="button" class="btn btn-ghost" id="quiz-back" hidden>Back</button>
+            <button type="submit" class="btn btn-primary" id="quiz-next" disabled>Next</button>
+          </div>
+        </form>
+        <div id="quiz-result" class="result" hidden tabindex="-1"></div>
+      </div>
+    </section>
+
+    <!-- E/F. CTA + SHARE -->
+    <section class="section section-dark" id="try" aria-labelledby="try-h">
+      <div class="wrap cta-grid">
+        <div>
+          <p class="kicker kicker-light">04 · Try</p>
+          <h2 id="try-h">Turn public web pages into a dataset you can keep current</h2>
+          <p>Pick companies, pick fields, get a structured table with a source for every cell — then watch the pages for changes.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" data-cta="tryTinyFish" data-placement="footer" href="#">Try this workflow in TinyFish</a>
+          </div>
+          <p class="fineprint">Lead capture is off in this prototype. An optional “Get the research updates” form will be added only once TinyFish confirms where leads go and the consent copy.</p>
+        </div>
+        <div class="share">
+          <p class="kicker kicker-light">05 · Share</p>
+          <div class="share-card" aria-label="Share card preview">
+            <div class="share-card-top"><img src="assets/tf-ko.svg" alt="TinyFish" height="18"><span class="tag tag-demo">Illustrative</span></div>
+            <p class="share-card-title">The AI Startup Signal Report</p>
+            <p class="share-card-insight" id="share-insight">—</p>
+            <p class="share-card-cat">Category: AI API products</p>
+          </div>
+          <div class="share-actions">
+            <button class="btn btn-light" type="button" id="copy-link">Copy link</button>
+            <a class="btn btn-ghost-light" id="share-x" target="_blank" rel="noopener noreferrer" href="#">Share on X</a>
+          </div>
+          <p class="fineprint" id="copy-status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Prototype by <strong>Unfair</strong> for <strong>TinyFish</strong>. Draft for review — copy, data, destinations and design are not final.</p>
+      <p class="muted">Company logos will only appear from legitimate sources, without implying endorsement.</p>
+    </div>
+  </footer>
+
+  <dialog id="record" aria-labelledby="record-title">
+    <form method="dialog" class="dialog-inner">
+      <button class="dialog-close" value="close" aria-label="Close">×</button>
+      <div id="record-body"></div>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

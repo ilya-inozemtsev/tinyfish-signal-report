@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "status": "illustrative",
+    "title": "Illustrative demo dataset",
+    "note": "Fictional companies on the reserved .example domain. Not research, not real prices. Replace with a verified dataset before launch.",
+    "category_scope": "AI API products (demo)",
+    "collected": "Not collected — prototype data",
+    "source_types": ["Public pricing pages (planned)", "Public product pages (planned)", "Changelogs (planned)"]
+  },
+  "fields": {
+    "name": "Company",
+    "domain": "Domain",
+    "category": "Category",
+    "pricing_model": "Pricing model",
+    "starting_price": "Lowest public paid plan (USD / month)",
+    "free_tier": "Free tier publicly listed",
+    "description": "Public description (paraphrased)",
+    "source_url": "Source",
+    "last_checked": "Last checked",
+    "change": "Recent public change"
+  },
+  "records": [
+    { "name": "Parsewell", "domain": "parsewell.example", "category": "Document AI", "pricing_model": "Usage-based", "starting_price": null, "free_tier": true, "description": "Extracts tables and fields from PDFs and scans via an API.", "source_url": null, "last_checked": "demo", "change": "Added a per-page volume tier" },
+    { "name": "Quillstack", "domain": "quillstack.example", "category": "Writing & content", "pricing_model": "Seat-based", "starting_price": 29, "free_tier": true, "description": "Drafting assistant for marketing teams with brand-voice controls.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Vectorly", "domain": "vectorly.example", "category": "Infrastructure", "pricing_model": "Usage-based", "starting_price": 25, "free_tier": true, "description": "Hosted vector search with metered storage and queries.", "source_url": null, "last_checked": "demo", "change": "Renamed 'Starter' plan to 'Build'" },
+    { "name": "Callgrid", "domain": "callgrid.example", "category": "Voice agents", "pricing_model": "Usage-based", "starting_price": null, "free_tier": false, "description": "Phone agents for inbound support, priced per minute.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Ledgerline", "domain": "ledgerline.example", "category": "Finance ops", "pricing_model": "Contact sales", "starting_price": null, "free_tier": false, "description": "Reconciliation copilot for finance teams.", "source_url": null, "last_checked": "demo", "change": "Removed public pricing page" },
+    { "name": "Sightdeck", "domain": "sightdeck.example", "category": "Vision", "pricing_model": "Hybrid", "starting_price": 49, "free_tier": false, "description": "Image moderation and tagging API with a base fee plus usage.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Relaybot", "domain": "relaybot.example", "category": "Customer support", "pricing_model": "Outcome-based", "starting_price": null, "free_tier": false, "description": "Support agent billed per resolved conversation.", "source_url": null, "last_checked": "demo", "change": "Introduced per-resolution pricing" },
+    { "name": "Codeloom", "domain": "codeloom.example", "category": "Developer tools", "pricing_model": "Seat-based", "starting_price": 19, "free_tier": true, "description": "Code review assistant for pull requests.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Tabulate", "domain": "tabulate.example", "category": "Document AI", "pricing_model": "Hybrid", "starting_price": 99, "free_tier": false, "description": "Spreadsheet automation with a platform fee and credits.", "source_url": null, "last_checked": "demo", "change": "Credits now expire monthly" },
+    { "name": "Murmur", "domain": "murmur.example", "category": "Voice agents", "pricing_model": "Usage-based", "starting_price": 0, "free_tier": true, "description": "Speech-to-text API with pay-as-you-go minutes.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Fieldnote", "domain": "fieldnote.example", "category": "Sales & GTM", "pricing_model": "Seat-based", "starting_price": 59, "free_tier": false, "description": "Meeting notes that sync into the CRM.", "source_url": null, "last_checked": "demo", "change": "Raised entry plan price" },
+    { "name": "Gridmind", "domain": "gridmind.example", "category": "Infrastructure", "pricing_model": "Contact sales", "starting_price": null, "free_tier": false, "description": "GPU scheduling for inference workloads.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Promptly", "domain": "promptly.example", "category": "Developer tools", "pricing_model": "Usage-based", "starting_price": null, "free_tier": true, "description": "Prompt testing and evaluation runs, billed per run.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Outreachly", "domain": "outreachly.example", "category": "Sales & GTM", "pricing_model": "Hybrid", "starting_price": 79, "free_tier": false, "description": "Account research briefs for sales teams, seats plus credits.", "source_url": null, "last_checked": "demo", "change": "Added annual-only enterprise tier" },
+    { "name": "Clarivo", "domain": "clarivo.example", "category": "Customer support", "pricing_model": "Seat-based", "starting_price": 39, "free_tier": true, "description": "Help-desk copilot that drafts replies for agents.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Lensforge", "domain": "lensforge.example", "category": "Vision", "pricing_model": "Usage-based", "starting_price": null, "free_tier": true, "description": "Visual search API for product catalogs.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Draftory", "domain": "draftory.example", "category": "Writing & content", "pricing_model": "Seat-based", "starting_price": 12, "free_tier": true, "description": "Long-form writing tool for individual creators.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Auditrail", "domain": "auditrail.example", "category": "Finance ops", "pricing_model": "Contact sales", "starting_price": null, "free_tier": false, "description": "Audit evidence collection for compliance teams.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Sparkline AI", "domain": "sparkline.example", "category": "Developer tools", "pricing_model": "Outcome-based", "starting_price": null, "free_tier": false, "description": "Bug-fix agent billed per merged fix.", "source_url": null, "last_checked": "demo", "change": "Launched public pricing page" },
+    { "name": "Northwind Voice", "domain": "northwind-voice.example", "category": "Voice agents", "pricing_model": "Hybrid", "starting_price": 149, "free_tier": false, "description": "Outbound calling agents with a platform fee plus minutes.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Contexta", "domain": "contexta.example", "category": "Infrastructure", "pricing_model": "Usage-based", "starting_price": 0, "free_tier": true, "description": "Retrieval pipelines as an API, pay per indexed document.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Briefcase", "domain": "briefcase.example", "category": "Sales & GTM", "pricing_model": "Contact sales", "starting_price": null, "free_tier": false, "description": "Deal-room summaries for enterprise sellers.", "source_url": null, "last_checked": "demo", "change": null },
+    { "name": "Scribewise", "domain": "scribewise.example", "category": "Writing & content", "pricing_model": "Usage-based", "starting_price": null, "free_tier": true, "description": "Localization API priced per translated word.", "source_url": null, "last_checked": "demo", "change": "Added a free monthly allowance" },
+    { "name": "Formfold", "domain": "formfold.example", "category": "Document AI", "pricing_model": "Seat-based", "starting_price": 45, "free_tier": false, "description": "Form intake automation for operations teams.", "source_url": null, "last_checked": "demo", "change": null }
+  ]
+}
