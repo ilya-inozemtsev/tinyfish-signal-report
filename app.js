@@ -20,7 +20,7 @@
     a.href = cta.url;
     a.target = "_blank";
     a.rel = "noopener";
-    if (!cta.confirmed && !a.classList.contains("btn-small") && !a.parentElement.classList.contains("cta-box")) {
+    if (!cta.confirmed && a.dataset.placement !== "header" && !a.parentElement.classList.contains("cta-box")) {
       const box = document.createElement("div");
       box.className = "cta-box";
       a.replaceWith(box);
@@ -67,8 +67,6 @@
     const changes = recs.filter((r) => r.change);
     const max = Math.max(...byModel.map((x) => x[1]));
 
-    $("#hero-stat").textContent = `${noPrice}/${n}`;
-    $("#hero-stat-text").textContent = "demo companies don’t publish a self-serve price.";
     $("#share-insight").textContent = `${noPrice} of ${n} demo companies don’t publish a self-serve price.`;
 
     const meta = `Sample: ${n} fictional records · Source: demo data · Collected: n/a`;
@@ -200,99 +198,295 @@
   }
   $("#record").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
-  // ---------- assessment ----------
-  const QUESTIONS = [
-    { id: "goal", q: "What are you trying to understand?", opts: [["landscape", "Market landscape"], ["competitors", "Competitor changes"], ["pricing", "Pricing"], ["other", "Something else"]] },
-    { id: "how", q: "How do you collect this information today?", opts: [["manual", "Manually, tab by tab"], ["sheets", "Spreadsheets"], ["tools", "Existing tooling"], ["none", "Not yet"]] },
-    { id: "freq", q: "How often does it change?", opts: [["weekly", "Weekly"], ["monthly", "Monthly"], ["occasionally", "Occasionally"], ["unsure", "Not sure"]] },
-    { id: "hard", q: "What is hardest?", opts: [["finding", "Finding sources"], ["structuring", "Structuring the data"], ["changes", "Spotting changes"], ["sharing", "Sharing it internally"]] }
-  ];
-  const WORKFLOWS = {
-    dataset: { feature: "Structured datasets", title: "Build a structured dataset", how: "List the companies and the fields you care about; get one row per company with a source link for every value.", cta: "workflows.dataset" },
-    monitor: { feature: "Monitoring changes", title: "Set up a change monitor", how: "Point a monitor at the pages that matter (pricing, changelog, product pages) and get notified when they change.", cta: "workflows.monitor" },
-    research: { feature: "Web search & research", title: "Start with a sourced research pass", how: "Search and read public pages to map who is out there before you decide which fields to track.", cta: "workflows.research" }
-  };
-  const LABEL = Object.fromEntries(QUESTIONS.flatMap((q) => q.opts.map(([v, l]) => [q.id + ":" + v, l])));
+  // ---------- health check (core) ----------
+  const HC = CFG.healthCheck;
+  const QS = HC.questions;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const POINTS = [2, 1, 0];
 
-  function recommend(a) {
-    const s = { dataset: 0, monitor: 0, research: 0 };
-    const why = { dataset: [], monitor: [], research: [] };
-    const add = (k, pts, reason) => { s[k] += pts; why[k].push(reason); };
-    if (a.goal === "landscape") add("research", 2, "you’re mapping a market, which starts with finding who’s out there");
-    if (a.goal === "competitors") add("monitor", 2, "you care about competitor changes, not just a snapshot");
-    if (a.goal === "pricing") add("dataset", 2, "pricing compares best as one structured table");
-    if (a.goal === "other") add("research", 1, "an open question is easiest to scope with a research pass first");
-    if (a.how === "manual" || a.how === "sheets") add("dataset", 1, `you currently collect it ${a.how === "manual" ? "by hand" : "in spreadsheets"}, which a dataset replaces`);
-    if (a.how === "none") add("research", 1, "you don’t have a process yet");
-    if (a.freq === "weekly" || a.freq === "monthly") add("monitor", 2, `it changes ${a.freq}, so a one-off pull goes stale`);
-    if (a.freq === "occasionally") add("dataset", 1, "it changes only occasionally, so a periodic snapshot is enough");
-    if (a.hard === "finding") add("research", 2, "finding sources is your bottleneck");
-    if (a.hard === "structuring") add("dataset", 2, "structuring the data is your bottleneck");
-    if (a.hard === "changes") add("monitor", 2, "spotting changes is your bottleneck");
-    if (a.hard === "sharing") add("dataset", 1, "a single sourced table is easier to share than notes");
-    const top = Object.keys(s).sort((x, y) => s[y] - s[x])[0];
-    return { key: top, reasons: why[top] };
+  // Pure scoring — exposed on window.__hc for testing against known answer combinations.
+  function scoreAnswers(answers) {
+    const answered = QS.filter((q) => typeof answers[q.id] === "number");
+    if (answered.length < HC.minAnswered) return { enough: false, answered: answered.length };
+    const sum = answered.reduce((s, q) => s + answers[q.id], 0);
+    const score = Math.round((sum / (2 * answered.length)) * 100);
+    const zone = HC.zones.find((z) => score >= z.min);
+    return { enough: true, answered: answered.length, score, zone };
   }
+  const zoneFor = (score) => HC.zones.find((z) => score >= z.min);
+  window.__hc = { scoreAnswers };
 
-  let step = 0;
-  const answers = {};
-  let started = false;
-  function renderStep() {
-    const q = QUESTIONS[step];
-    $("#quiz-steps").innerHTML = `
-      <fieldset>
-        <p class="step-count">Question ${step + 1} of ${QUESTIONS.length}</p>
-        <legend>${esc(q.q)}</legend>
-        <div class="options">${q.opts.map(([v, l]) => `
-          <label class="opt"><input type="radio" name="${q.id}" value="${v}" ${answers[q.id] === v ? "checked" : ""}><span>${esc(l)}</span></label>`).join("")}
-        </div>
-      </fieldset>`;
-    $("#quiz-bar").style.width = `${(step / QUESTIONS.length) * 100}%`;
-    $("#quiz-back").hidden = step === 0;
-    $("#quiz-next").textContent = step === QUESTIONS.length - 1 ? "See my workflow" : "Next";
-    $("#quiz-next").disabled = !answers[q.id];
-    $("#quiz-steps").querySelectorAll("input").forEach((i) => i.addEventListener("change", () => {
-      answers[q.id] = i.value; $("#quiz-next").disabled = false;
-      if (!started) { started = true; track("assessment_start"); }
-    }));
+  function dialSVG(score, zoneId) {
+    const r = 52, c = 2 * Math.PI * r, frac = Math.max(0, Math.min(100, score)) / 100;
+    return `<svg viewBox="0 0 128 128" class="dial-svg z-${zoneId}">
+      <circle cx="64" cy="64" r="${r}" class="dial-track"/>
+      <circle cx="64" cy="64" r="${r}" class="dial-fill" stroke-dasharray="${c * frac} ${c}" transform="rotate(-90 64 64)"/>
+      <text x="64" y="66" class="dial-num">${score}</text><text x="64" y="86" class="dial-of">/ 100</text></svg>`;
   }
-  $("#quiz").addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!answers[QUESTIONS[step].id]) return;
-    if (step < QUESTIONS.length - 1) { step++; renderStep(); $("#quiz-steps legend").focus?.(); $("#quiz-steps input")?.focus(); return; }
-    showResult();
+  document.querySelectorAll(".dial[data-score]").forEach((el) => {
+    const s = +el.dataset.score; el.innerHTML = dialSVG(s, zoneFor(s).id);
   });
-  $("#quiz-back").addEventListener("click", () => { step = Math.max(0, step - 1); renderStep(); });
+  const bandHTML = (score) => `<div class="band" aria-hidden="true">${[...HC.zones].reverse().map((z, i, arr) =>
+    `<span class="b-${z.id}">${z.label} ${z.min}–${i < arr.length - 1 ? arr[i + 1].min - 1 : 100}</span>`).join("")}<i style="left:${score}%"></i></div>`;
 
-  function showResult() {
-    const { key, reasons } = recommend(answers);
-    const w = WORKFLOWS[key];
-    $("#quiz-bar").style.width = "100%";
-    const box = $("#quiz-result");
-    box.innerHTML = `
-      <span class="feature">${esc(w.feature)}</span>
-      <h3>${esc(w.title)}</h3>
-      <p>${esc(w.how)}</p>
-      <p style="margin:14px 0 0"><strong>Why this fits your answers:</strong></p>
-      <ul>${reasons.map((r) => `<li>${esc(r[0].toUpperCase() + r.slice(1))}.</li>`).join("")}</ul>
-      <div class="actions">
-        <a class="btn btn-primary" data-cta="${w.cta}" data-placement="assessment" href="#">Try this workflow in TinyFish</a>
-        <button type="button" class="btn btn-ghost-light" id="quiz-restart">Start over</button>
+  $("#how-list").innerHTML = [
+    `Five questions, each worth 2, 1 or 0 points. You can skip any of them — <strong>skipped questions never count against you</strong>.`,
+    `Score = points earned ÷ (2 × questions answered) × 100, rounded. You need at least ${HC.minAnswered} answers for a score.`,
+    `Zones: ${HC.zones.map((z, i) => `${z.label} ${z.min}–${i ? HC.zones[i - 1].min - 1 : 100}`).join(", ")}. These bands are illustrative editorial choices, not validated thresholds.`,
+    `It measures how clearly you see and respond to selected market signals. It is not a measure of solvency, financial health or investment quality, and it is not combined with funding, sentiment or any other external data.`,
+    `Recommendations respond to your weakest answer and your zone.`
+  ].map((t) => `<li>${t}</li>`).join("");
+
+  const hc = { step: "company", company: { name: "", domain: "" }, match: null, matchOk: false, answers: {}, started: false };
+  const body = $("#hc-body");
+  const total = QS.length + 1;
+  const setBar = (n) => { $("#hc-bar").style.width = `${(n / total) * 100}%`; };
+  const start = () => { if (!hc.started) { hc.started = true; track("assessment_start"); } };
+  const normDomain = (d) => d.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[/?#]/)[0];
+
+  function findMatch() {
+    if (!DATA) return null;
+    const d = normDomain(hc.company.domain), n = hc.company.name.trim().toLowerCase();
+    return DATA.records.find((r) => (d && r.domain === d) || (n && r.name.toLowerCase() === n)) || null;
+  }
+
+  function renderCompany() {
+    setBar(0);
+    body.innerHTML = `
+      <p class="step-count">Step 1 of ${total} · optional</p>
+      <h3 class="q-title">Which company are you checking?</h3>
+      <p class="muted small">Optional. Used only to label your result on this page. Nothing is looked up live in this prototype.</p>
+      <div class="co-fields">
+        <label class="field"><span>Company name</span><input id="hc-name" autocomplete="organization" value="${esc(hc.company.name)}" placeholder="e.g. Acme AI"></label>
+        <label class="field"><span>Domain</span><input id="hc-domain" inputmode="url" autocomplete="url" value="${esc(hc.company.domain)}" placeholder="e.g. acme.ai"></label>
       </div>
-      <p class="fineprint">A suggestion for your research workflow, based only on your four answers. Not an assessment of your company.</p>`;
+      <div class="quiz-nav">
+        <button type="button" class="linklike" id="hc-skipco">Continue without a company</button>
+        <button type="button" class="btn btn-primary" id="hc-co-next">Start the check</button>
+      </div>`;
+    const go = (useCo) => {
+      hc.company = useCo ? { name: $("#hc-name").value.trim(), domain: $("#hc-domain").value.trim() } : { name: "", domain: "" };
+      start();
+      hc.match = useCo ? findMatch() : null; hc.matchOk = false;
+      if (hc.match) renderMatch(); else goQ(0);
+    };
+    $("#hc-co-next").addEventListener("click", () => go(true));
+    $("#hc-skipco").addEventListener("click", () => go(false));
+    body.querySelectorAll("input").forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") go(true); }));
+  }
+
+  function renderMatch() {
+    const r = hc.match;
+    body.innerHTML = `
+      <p class="step-count">Step 1 of ${total} · confirm</p>
+      <h3 class="q-title">Is this your company?</h3>
+      <div class="match"><span class="co-mark" aria-hidden="true">${esc(r.name[0])}</span><div><b>${esc(r.name)}</b><small>${esc(r.domain)} · ${esc(r.category)}</small></div><span class="tag tag-demo">Demo record</span></div>
+      <p class="muted small">Matched against the illustrative demo dataset. If you confirm, its demo fields appear next to your result, kept separate from your answers.</p>
+      <div class="quiz-nav">
+        <button type="button" class="btn btn-ghost" id="hc-no">No, continue without it</button>
+        <button type="button" class="btn btn-primary" id="hc-yes">Yes, that’s us</button>
+      </div>`;
+    $("#hc-yes").addEventListener("click", () => { hc.matchOk = true; goQ(0); });
+    $("#hc-no").addEventListener("click", () => { hc.matchOk = false; goQ(0); });
+  }
+
+  function goQ(i) { hc.step = i; renderQ(i); const f = body.querySelector("input:checked") || body.querySelector("input"); f && f.focus(); }
+  function renderQ(i) {
+    const q = QS[i];
+    const cur = hc.answers[q.id];
+    setBar(i + 1);
+    body.innerHTML = `
+      <fieldset>
+        <p class="step-count">Question ${i + 1} of ${QS.length}</p>
+        <legend class="q-title">${esc(q.q)}</legend>
+        <div class="options">
+          ${q.opts.map((l, k) => `<label class="opt"><input type="radio" name="hc-${q.id}" value="${POINTS[k]}" ${cur === POINTS[k] ? "checked" : ""}><span>${esc(l)}</span></label>`).join("")}
+          <label class="opt opt-skip"><input type="radio" name="hc-${q.id}" value="skip" ${cur === null ? "checked" : ""}><span>Not sure / skip</span></label>
+        </div>
+      </fieldset>
+      <div class="quiz-nav">
+        <button type="button" class="btn btn-ghost" id="hc-back">Back</button>
+        <button type="button" class="btn btn-primary" id="hc-next" ${cur === undefined ? "disabled" : ""}>${i === QS.length - 1 ? "See my result" : "Next"}</button>
+      </div>`;
+    body.querySelectorAll("input").forEach((inp) => inp.addEventListener("change", () => {
+      hc.answers[q.id] = inp.value === "skip" ? null : +inp.value;
+      $("#hc-next").disabled = false; start();
+    }));
+    $("#hc-back").addEventListener("click", () => i === 0 ? (hc.match ? renderMatch() : renderCompany()) : goQ(i - 1));
+    $("#hc-next").addEventListener("click", () => i < QS.length - 1 ? goQ(i + 1) : finish());
+  }
+
+  function finish() {
+    const res = scoreAnswers(hc.answers);
+    setBar(total);
+    if (!res.enough) {
+      const firstSkipped = QS.findIndex((q) => typeof hc.answers[q.id] !== "number");
+      body.innerHTML = `
+        <h3 class="q-title">Not enough information for a score</h3>
+        <p>You answered ${res.answered} of ${QS.length} questions. A score needs at least ${HC.minAnswered} answers — skipped questions are never counted against you, so we won’t guess.</p>
+        <div class="quiz-nav">
+          <a class="btn btn-ghost" href="#findings">Explore the report instead</a>
+          <button type="button" class="btn btn-primary" id="hc-more">Answer more questions</button>
+        </div>`;
+      $("#hc-more").addEventListener("click", () => goQ(Math.max(0, firstSkipped)));
+      $("#hc-more").focus();
+      return;
+    }
+    body.innerHTML = `<div class="calc" role="status"><span class="spinner" aria-hidden="true"></span>Calculating from your answers…</div>`;
+    setTimeout(() => showResult(res), reduceMotion ? 0 : 900);
+  }
+
+  function actionsFor(res) {
+    const out = [];
+    const answered = QS.filter((q) => typeof hc.answers[q.id] === "number");
+    const weakest = answered.reduce((w, q) => (!w || hc.answers[q.id] < hc.answers[w.id] ? q : w), null);
+    if (weakest && hc.answers[weakest.id] < 2) {
+      const chosen = weakest.opts[POINTS.indexOf(hc.answers[weakest.id])];
+      out.push({ ...weakest.action, why: `Your weakest signal is “${weakest.short}” — you answered “${chosen}”.` });
+    }
+    const zw = HC.workflows[res.zone.workflow];
+    if (!out.some((a) => a.workflow === res.zone.workflow)) {
+      out.push({ workflow: res.zone.workflow, title: zw.title, how: "", why: `Suggested for the ${res.zone.label} zone.` });
+    }
+    out.push({ workflow: null, title: "See how other AI companies price and position", how: "Browse the report and dataset below (demo data in this prototype).", why: "Useful context for any zone." });
+    return out.slice(0, 3);
+  }
+
+  function showResult(res) {
+    const box = $("#hc-result");
+    const name = hc.company.name || (hc.matchOk ? hc.match.name : "");
+    const rows = QS.map((q) => {
+      const v = hc.answers[q.id];
+      const ans = typeof v === "number" ? q.opts[POINTS.indexOf(v)] : null;
+      return `<li class="bd-row"><span class="bd-q">${esc(q.short)}</span>
+        ${ans ? `<span class="bd-a">${esc(ans)}</span><span class="bd-pts" aria-label="${v} of 2 points">${"●".repeat(v)}${"○".repeat(2 - v)}</span>` : `<span class="bd-a muted">Skipped — not counted</span><span class="bd-pts">—</span>`}</li>`;
+    }).join("");
+    const acts = actionsFor(res);
+    const signals = hc.matchOk ? `
+      <dl class="sig-list">
+        <dt>Category</dt><dd>${esc(hc.match.category)}</dd>
+        <dt>Pricing model</dt><dd>${esc(hc.match.pricing_model)}</dd>
+        <dt>Lowest public paid plan</dt><dd>${esc(priceText(hc.match))}</dd>
+        <dt>Recent public change</dt><dd>${hc.match.change ? esc(hc.match.change) : "None observed"}</dd>
+      </dl>
+      <p class="fineprint-dark">Demo record, not real evidence. At launch each field links to its public source with a date. These signals do not change your score.</p>`
+      : `<p class="muted small">${hc.company.domain || hc.company.name ? "No matching record, and live lookup isn’t connected in this prototype." : "No company supplied."} A live TinyFish lookup will be shown here only once it’s connected and tested — with source links and dates, kept separate from your answers.</p>`;
+
+    box.innerHTML = `
+      <div class="res-card z-${res.zone.id}">
+        <div class="res-top"><span class="tag tag-demo">Illustrative self-assessment</span>${name ? `<span class="hp-company">${esc(name)}</span>` : ""}</div>
+        <div class="res-main">
+          <div class="dial dial-lg">${dialSVG(res.score, res.zone.id)}</div>
+          <div>
+            <p class="hp-label">Your self-reported signal readiness</p>
+            <p class="zone-pill zone-${res.zone.id}">${esc(res.zone.label)} zone</p>
+            <p class="res-copy">${esc(res.zone.copy)}</p>
+            <p class="muted small">Based on ${res.answered} of ${QS.length} questions answered. Computed only from your answers.</p>
+          </div>
+        </div>
+        ${bandHTML(res.score)}
+      </div>
+
+      <div class="res-grid">
+        <div class="res-panel">
+          <h3>Your answers <span class="src-tag">Self-reported</span></h3>
+          <ul class="breakdown">${rows}</ul>
+        </div>
+        <div class="res-panel">
+          <h3>Public signals found <span class="src-tag src-pub">Public sources${hc.matchOk ? " · demo" : ""}</span></h3>
+          ${signals}
+        </div>
+      </div>
+
+      <h3 class="res-h">What to do next</h3>
+      <div class="actions-list">
+        ${acts.map((a) => {
+          const w = a.workflow ? HC.workflows[a.workflow] : null;
+          return `<article class="act">
+            ${w ? `<span class="feature">${esc(w.feature)}</span>` : `<span class="feature feature-alt">Report</span>`}
+            <h4>${esc(a.title)}</h4>
+            ${a.how ? `<p>${esc(a.how)}</p>` : ""}
+            <p class="why">${esc(a.why)}</p>
+            ${w ? `<a class="btn btn-primary btn-small" data-cta="${w.cta}" data-placement="result" href="#">Try this workflow in TinyFish</a>` : `<a class="btn btn-ghost btn-small" href="#findings">Explore the report</a>`}
+          </article>`;
+        }).join("")}
+      </div>
+
+      <div class="lead-box">
+        <h3>Get the research updates</h3>
+        <p class="muted small">Coming soon. Email capture is disabled in this prototype until TinyFish confirms where leads go, who owns them and the consent copy. No email is needed to see your result.</p>
+      </div>
+
+      <div class="res-share">
+        <h3>Share your result?</h3>
+        <p class="muted small">Optional. The card shows only the title, score and zone${name ? " — and your company name if you tick the box" : ""}. Your answers are never included.</p>
+        <button type="button" class="btn btn-ghost" id="hc-share-open">Preview share card</button>
+        <div id="hc-share" hidden>
+          ${name ? `<label class="check"><input type="checkbox" id="hc-incl"> Include “${esc(name)}” on the card</label>` : ""}
+          <canvas id="hc-canvas" width="1200" height="630" role="img" aria-label="Share card preview"></canvas>
+          <div class="share-actions">
+            <a class="btn btn-primary" id="hc-x" target="_blank" rel="noopener noreferrer" href="#">Share on X</a>
+            <button type="button" class="btn btn-ghost" id="hc-dl">Download card</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="linklike" id="hc-restart">Start over</button>`;
     box.hidden = false;
     box.querySelectorAll("[data-cta]").forEach(wireCta);
-    $("#quiz-restart").addEventListener("click", () => {
-      Object.keys(answers).forEach((k) => delete answers[k]); step = 0; started = false; box.hidden = true; renderStep(); $("#quiz-steps input").focus();
+    body.innerHTML = `<p class="muted">Done — your result is below.</p>`;
+    box.focus({ preventScroll: true });
+    box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    track("assessment_complete", { zone: res.zone.id, answered: res.answered }); // no answers, no company
+
+    const draw = () => { if ($("#hc-share").hidden) return; drawCard(res, $("#hc-incl")?.checked ? name : ""); };
+    redraw = draw;
+    $("#hc-share-open").addEventListener("click", (e) => { $("#hc-share").hidden = false; e.target.hidden = true; draw(); track("share_click", { method: "result_preview" }); });
+    $("#hc-incl")?.addEventListener("change", draw);
+    $("#hc-dl").addEventListener("click", () => {
+      const a = document.createElement("a"); a.download = "ai-startup-health-check.png"; a.href = $("#hc-canvas").toDataURL("image/png"); a.click();
+      track("share_click", { method: "download_card" });
     });
-    box.focus();
-    track("assessment_complete", { recommendation: key }); // answers are not sent anywhere
+    $("#hc-x").addEventListener("click", () => track("share_click", { method: "x_result" }));
+    $("#hc-restart").addEventListener("click", () => {
+      Object.assign(hc, { company: { name: "", domain: "" }, match: null, matchOk: false, answers: {}, started: false });
+      box.hidden = true; renderCompany(); $("#check").scrollIntoView(); $("#hc-name").focus();
+    });
   }
-  renderStep();
+
+  const fishImg = new Image(); fishImg.src = "assets/tf-icon.svg";
+  const samImg = new Image(); samImg.src = "assets/unfair-icon.png";
+  const ZC = { green: "#2fb36d", yellow: "#f2b01e", red: "#ef5b4c" };
+  function drawCard(res, name) {
+    const cv = $("#hc-canvas"), x = cv.getContext("2d");
+    x.fillStyle = "#17130f"; x.fillRect(0, 0, 1200, 630);
+    x.fillStyle = "#fecb8b"; x.font = "600 24px ui-monospace, Menlo, monospace"; x.fillText("SELF-ASSESSMENT · ILLUSTRATIVE PROTOTYPE", 70, 90);
+    x.fillStyle = "#fff"; x.font = "600 64px Georgia, serif"; x.fillText("The AI Startup Health Check", 70, 175);
+    if (name) { x.fillStyle = "#e8e0d6"; x.font = "500 38px -apple-system, Helvetica, Arial, sans-serif"; x.fillText(name.slice(0, 40), 70, 240); }
+    // dial
+    const cx = 230, cy = 420, r = 120;
+    x.lineWidth = 26; x.strokeStyle = "#3a332c"; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke();
+    x.strokeStyle = ZC[res.zone.id]; x.lineCap = "round"; x.beginPath(); x.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * res.score / 100); x.stroke();
+    x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "600 92px Georgia, serif"; x.fillText(String(res.score), cx, cy + 22);
+    x.font = "500 26px -apple-system, Helvetica, Arial, sans-serif"; x.fillStyle = "#b9afa3"; x.fillText("/ 100", cx, cy + 62);
+    x.textAlign = "left";
+    x.fillStyle = ZC[res.zone.id]; x.font = "700 52px -apple-system, Helvetica, Arial, sans-serif"; x.fillText(`${res.zone.label} zone`, 420, 390);
+    x.fillStyle = "#e8e0d6"; x.font = "500 30px -apple-system, Helvetica, Arial, sans-serif"; x.fillText("Self-reported signal readiness", 420, 440);
+    x.fillStyle = "#b9afa3"; x.font = "500 24px -apple-system, Helvetica, Arial, sans-serif"; x.fillText("Not a financial or investment rating", 420, 480);
+    try { x.drawImage(fishImg, 960, 520, 64, 60); x.imageSmoothingEnabled = false; x.drawImage(samImg, 1060, 506, 80, 80); x.imageSmoothingEnabled = true; } catch (e) { /* images not ready */ }
+    x.fillStyle = "#fff"; x.font = "600 26px -apple-system, Helvetica, Arial, sans-serif"; x.textAlign = "right"; x.fillText("TinyFish × unfair", 940, 560); x.textAlign = "left";
+    const text = `${name ? name + "’s" : "My AI startup’s"} self-reported signal readiness: ${res.score}/100 (${res.zone.label} zone). Take the AI Startup Health Check:`;
+    $("#hc-x").href = "https://x.com/intent/post?" + new URLSearchParams({ text, url: location.origin + location.pathname });
+  }
+  let redraw = null;
+  [fishImg, samImg].forEach((im) => im.addEventListener("load", () => redraw && redraw()));
+
+  renderCompany();
+  $("#hero-check").addEventListener("click", () => setTimeout(() => $("#hc-name")?.focus({ preventScroll: true }), 400));
 
   // ---------- share (no personal data in URLs) ----------
   const shareUrl = location.origin + location.pathname;
-  $("#share-x").href = "https://x.com/intent/post?" + new URLSearchParams({ text: "The AI Startup Signal Report — explore what AI companies are building, charging and changing:", url: shareUrl });
+  $("#share-x").href = "https://x.com/intent/post?" + new URLSearchParams({ text: "The AI Startup Health Check — explore the signals, get your score, see what to do next:", url: shareUrl });
   $("#share-x").addEventListener("click", () => track("share_click", { method: "x" }));
   $("#copy-link").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(shareUrl); $("#copy-status").textContent = "Link copied."; }

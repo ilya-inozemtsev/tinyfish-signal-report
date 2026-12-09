@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The AI Startup Signal Report — prototype</title>
-  <meta name="description" content="Explore what AI companies are building, charging and changing — then create your own research workflow. Prototype with illustrative data.">
+  <title>The AI Startup Health Check — prototype</title>
+  <meta name="description" content="How healthy is your AI startup? Explore the signals, get your score, and see what to do next. Prototype with illustrative data.">
   <meta name="robots" content="noindex, nofollow">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ilya-inozemtsev.github.io/tinyfish-signal-report/">
-  <meta property="og:title" content="The AI Startup Signal Report">
-  <meta property="og:description" content="Explore what AI companies are building, charging and changing — then build your own research workflow.">
+  <meta property="og:title" content="The AI Startup Health Check">
+  <meta property="og:description" content="Explore the signals, get your score, and see what to do next.">
   <meta property="og:image" content="https://ilya-inozemtsev.github.io/tinyfish-signal-report/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/tf-icon.svg" type="image/svg+xml">
@@ -19,20 +19,20 @@
   <a class="skip" href="#main">Skip to content</a>
 
   <div class="demo-bar" role="note">
-    <strong>Prototype for review.</strong> All companies, numbers and findings on this page are <strong>illustrative</strong> — fictional demo data, not research.
+    <strong>Prototype for review.</strong> Companies, numbers and findings are <strong>illustrative</strong> demo data. Scores are a self-assessment computed only from your answers.
   </div>
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#top" aria-label="The AI Startup Signal Report, top of page">
+      <a class="brand" href="#top" aria-label="The AI Startup Health Check, top of page">
         <img src="assets/tf-h.svg" alt="TinyFish" class="logo-tf" width="120" height="27">
         <span class="x" aria-hidden="true">×</span>
         <span class="logo-unfair"><img src="assets/unfair-icon.png" alt="" width="28" height="28"><span>unfair</span></span>
       </a>
       <nav aria-label="Sections">
+        <a href="#check">Health check</a>
         <a href="#findings">Findings</a>
         <a href="#explore">Data</a>
-        <a href="#assess">Workflow check</a>
       </nav>
       <a class="btn btn-small btn-primary" data-cta="tryTinyFish" data-placement="header" href="#">Try TinyFish</a>
     </div>
@@ -44,34 +44,65 @@
       <div class="wrap hero-grid">
         <div>
           <p class="kicker">Interactive report · AI startups</p>
-          <h1>The AI Startup <span class="hl">Signal</span> Report</h1>
-          <p class="lede">Explore what AI companies are building, charging and changing — then create your own research workflow.</p>
+          <h1>The AI Startup <span class="hl">Health</span> Check</h1>
+          <p class="lede">How healthy is your startup? Explore the signals, get your score, and see what to do next.</p>
           <div class="hero-ctas">
-            <a class="btn btn-primary" href="#findings">Explore the report</a>
-            <a class="btn btn-ghost" data-cta="tryTinyFish" data-placement="hero" href="#">Try TinyFish</a>
+            <a class="btn btn-primary" href="#check" id="hero-check">Check your startup’s health</a>
+            <a class="btn btn-ghost" href="#findings">Explore the report</a>
           </div>
           <dl class="scope" aria-label="Report scope">
-            <div><dt>Scope</dt><dd id="scope-category">—</dd></div>
+            <div><dt>Report scope</dt><dd id="scope-category">—</dd></div>
             <div><dt>Records</dt><dd id="scope-count">—</dd></div>
             <div><dt>Sources</dt><dd id="scope-sources">—</dd></div>
             <div><dt>Last updated</dt><dd id="scope-updated">—</dd></div>
           </dl>
         </div>
-        <figure class="hero-card" aria-label="Example signal card (illustrative)">
-          <span class="tag tag-demo">Illustrative</span>
-          <p class="hero-card-label">Signal of the week</p>
-          <p class="hero-card-big" id="hero-stat">—</p>
-          <p class="hero-card-text" id="hero-stat-text">—</p>
-          <div class="hero-fish" aria-hidden="true"><img src="assets/tf-icon.svg" alt=""></div>
+
+        <figure class="hero-preview" aria-label="Example result, illustrative">
+          <div class="hp-top"><span class="tag tag-demo">Illustrative example</span><span class="hp-company">Acme AI</span></div>
+          <div class="hp-main">
+            <div class="dial" data-score="64" aria-hidden="true"></div>
+            <div>
+              <p class="hp-label">Self-reported signal readiness</p>
+              <p class="zone-pill zone-yellow">Yellow zone</p>
+              <p class="hp-text">A starting point, but some signals could be clearer.</p>
+            </div>
+          </div>
+          <div class="band" aria-hidden="true"><span class="b-red">Red 0–39</span><span class="b-yellow">Yellow 40–69</span><span class="b-green">Green 70–100</span><i style="left:64%"></i></div>
+          <div class="hp-signals">
+            <div class="sig"><b>Weakest signal</b><span>Tracking market changes</span></div>
+            <div class="sig"><b>Next step</b><span>Monitor competitor pricing pages</span></div>
+          </div>
         </figure>
       </div>
     </section>
 
+    <!-- D. HEALTH CHECK (core) -->
+    <section class="section" id="check" aria-labelledby="check-h">
+      <div class="wrap narrow">
+        <div class="section-head">
+          <p class="kicker">01 · Check</p>
+          <h2 id="check-h">Check your startup’s health</h2>
+          <p class="muted">Five questions about the business and market signals you rely on. You get a score, a zone and next steps. It’s a self-assessment of how clearly you see your market — not a financial or investment rating. Answers stay in your browser.</p>
+        </div>
+        <div class="quiz" id="hc">
+          <div class="quiz-progress" aria-hidden="true"><span id="hc-bar"></span></div>
+          <div id="hc-body" aria-live="polite"></div>
+        </div>
+        <div id="hc-result" class="result-wrap" hidden tabindex="-1"></div>
+
+        <details class="method how">
+          <summary>How this score works</summary>
+          <ul id="how-list"></ul>
+        </details>
+      </div>
+    </section>
+
     <!-- B. FINDINGS -->
-    <section class="section" id="findings" aria-labelledby="findings-h">
+    <section class="section section-alt" id="findings" aria-labelledby="findings-h">
       <div class="wrap">
         <div class="section-head">
-          <p class="kicker">01 · Discover</p>
+          <p class="kicker">02 · Explore the report</p>
           <h2 id="findings-h">What the data shows</h2>
           <p class="muted">Placeholder findings computed from the demo dataset, to show the format. Real findings will state sample size, sources and collection date.</p>
         </div>
@@ -80,10 +111,10 @@
     </section>
 
     <!-- C. EXPLORE -->
-    <section class="section section-alt" id="explore" aria-labelledby="explore-h">
+    <section class="section" id="explore" aria-labelledby="explore-h">
       <div class="wrap">
         <div class="section-head">
-          <p class="kicker">02 · Explore</p>
+          <p class="kicker">03 · Explore the data</p>
           <h2 id="explore-h">Explore the dataset</h2>
           <p class="muted" id="preview-label">—</p>
         </div>
@@ -132,38 +163,18 @@
             <li><strong>At launch:</strong> every record links to the public page it came from, with a last-checked date and a named owner for refreshes.</li>
             <li>An absent price means <strong>Not publicly found</strong>, never zero. <em>$0</em> means a free plan is publicly listed.</li>
             <li>“Recent public change” will only show changes actually observed between two dated checks.</li>
-            <li>No private or authenticated pages, no personal data, no funding/revenue estimates.</li>
+            <li>No private or authenticated pages, no personal data, no funding/revenue estimates. Records are never scored.</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- D. ASSESSMENT -->
-    <section class="section" id="assess" aria-labelledby="assess-h">
-      <div class="wrap narrow">
-        <div class="section-head">
-          <p class="kicker">03 · Apply</p>
-          <h2 id="assess-h">Which research workflow fits you?</h2>
-          <p class="muted">Four questions, one practical recommendation. This rates your research workflow — not your company. Answers stay in your browser.</p>
-        </div>
-        <form id="quiz" class="quiz" novalidate>
-          <div class="quiz-progress" aria-hidden="true"><span id="quiz-bar"></span></div>
-          <div id="quiz-steps"></div>
-          <div class="quiz-nav">
-            <button type="button" class="btn btn-ghost" id="quiz-back" hidden>Back</button>
-            <button type="submit" class="btn btn-primary" id="quiz-next" disabled>Next</button>
-          </div>
-        </form>
-        <div id="quiz-result" class="result" hidden tabindex="-1"></div>
-      </div>
-    </section>
-
-    <!-- E/F. CTA + SHARE -->
+    <!-- E. ACT + share report -->
     <section class="section section-dark" id="try" aria-labelledby="try-h">
       <div class="wrap cta-grid">
         <div>
-          <p class="kicker kicker-light">04 · Try</p>
-          <h2 id="try-h">Turn public web pages into a dataset you can keep current</h2>
+          <p class="kicker kicker-light">04 · Act</p>
+          <h2 id="try-h">Turn public web pages into signals you can keep current</h2>
           <p>Pick companies, pick fields, get a structured table with a source for every cell — then watch the pages for changes.</p>
           <div class="hero-ctas">
             <a class="btn btn-primary" data-cta="tryTinyFish" data-placement="footer" href="#">Try this workflow in TinyFish</a>
@@ -171,10 +182,10 @@
           <p class="fineprint">Lead capture is off in this prototype. An optional “Get the research updates” form will be added only once TinyFish confirms where leads go and the consent copy.</p>
         </div>
         <div class="share">
-          <p class="kicker kicker-light">05 · Share</p>
-          <div class="share-card" aria-label="Share card preview">
+          <p class="kicker kicker-light">05 · Share the report</p>
+          <div class="share-card" aria-label="Report share card preview">
             <div class="share-card-top"><img src="assets/tf-ko.svg" alt="TinyFish" height="18"><span class="tag tag-demo">Illustrative</span></div>
-            <p class="share-card-title">The AI Startup Signal Report</p>
+            <p class="share-card-title">The AI Startup Health Check</p>
             <p class="share-card-insight" id="share-insight">—</p>
             <p class="share-card-cat">Category: AI API products</p>
           </div>
@@ -190,8 +201,8 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p>Prototype by <strong>Unfair</strong> for <strong>TinyFish</strong>. Draft for review — copy, data, destinations and design are not final.</p>
-      <p class="muted">Company logos will only appear from legitimate sources, without implying endorsement.</p>
+      <p>Prototype by <strong>Unfair</strong> for <strong>TinyFish</strong>. Draft for review — copy, scoring model, data, destinations and design are not final.</p>
+      <p class="muted">The health check is a self-assessment, not a verified financial or investment rating. Company logos will only appear from legitimate sources, without implying endorsement.</p>
     </div>
   </footer>
 
